@@ -1,4 +1,4 @@
-package project.scaler.capstone.service;
+package project.scaler.capstone.config;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;

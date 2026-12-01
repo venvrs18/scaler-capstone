@@ -7,7 +7,7 @@ import org.springframework.data.elasticsearch.annotations.FieldType;
 
 import java.math.BigDecimal;
 
-@Document(indexName = "products")
+@Document(indexName = "products", createIndex = false)
 public class ProductDocument {
 
     @Id
@@ -31,6 +31,7 @@ public class ProductDocument {
     @Field(type = FieldType.Keyword)
     private String categoryName;
 
+    // Keep your existing getters and setters
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
     public String getName() { return name; }
