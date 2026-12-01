@@ -19,15 +19,18 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final UserEventProducer userEventProducer;
 
     public UserService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
                        AuthenticationManager authenticationManager,
-                       JwtService jwtService) {
+                       JwtService jwtService,
+                       UserEventProducer userEventProducer) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.userEventProducer = userEventProducer;
     }
 
     public UserResponse registerUser(RegisterRequest request) {
@@ -42,6 +45,14 @@ public class UserService {
         user.setLastName(request.lastName());
 
         User savedUser = userRepository.save(user);
+
+        userEventProducer.publishUserRegistered(
+                savedUser.getId(),
+                savedUser.getEmail(),
+                savedUser.getFirstName(),
+                savedUser.getLastName()
+        );
+
         return new UserResponse(
                 savedUser.getId(),
                 savedUser.getEmail(),
