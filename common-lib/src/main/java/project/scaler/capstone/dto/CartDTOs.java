@@ -8,7 +8,7 @@ public class CartDTOs {
 
     public record CartItemResponse(Long productId, String productName, Integer quantity, BigDecimal unitPrice, BigDecimal totalPrice) {}
 
-    public record CartResponse(Long cartId, List<CartItemResponse> items, BigDecimal cartTotal) {}
+    public record CartResponse(String cartId, List<CartItemResponse> items, BigDecimal cartTotal) {}
 
     public record CheckoutRequest(String deliveryAddress, String paymentMethod) {}
 

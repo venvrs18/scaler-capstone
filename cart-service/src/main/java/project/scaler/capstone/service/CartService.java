@@ -1,7 +1,8 @@
 package project.scaler.capstone.service;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import project.scaler.capstone.dto.CartDTOs.*;
 import project.scaler.capstone.model.Cart;
 import project.scaler.capstone.model.CartItem;
@@ -22,7 +23,7 @@ public class CartService {
         this.cartRepository = cartRepository;
     }
 
-    @Transactional
+    @CacheEvict(value = "carts", key = "#userId")
     public CartResponse addToCart(Long userId, AddToCartRequest request) {
         Cart cart = cartRepository.findByUserId(userId).orElseGet(() -> {
             Cart newCart = new Cart();
@@ -46,13 +47,40 @@ public class CartService {
         }
 
         cartRepository.save(cart);
-        return getCartReview(userId);
+        return buildCartResponse(cart);
     }
 
+    @Cacheable(value = "carts", key = "#userId")
     public CartResponse getCartReview(Long userId) {
         Cart cart = cartRepository.findByUserId(userId)
                 .orElseThrow(() -> new RuntimeException("Cart is empty"));
+        return buildCartResponse(cart);
+    }
 
+    @CacheEvict(value = "carts", key = "#userId")
+    public CheckoutResponse checkout(Long userId, CheckoutRequest request) {
+        Cart cart = cartRepository.findByUserId(userId)
+                .orElseThrow(() -> new RuntimeException("No active cart found"));
+
+        if (cart.getItems().isEmpty()) {
+            throw new RuntimeException("Cart is empty");
+        }
+
+        BigDecimal totalAmount = buildCartResponse(cart).cartTotal();
+        String orderReference = "ORD-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+
+        cart.getItems().clear();
+        cartRepository.save(cart);
+
+        return new CheckoutResponse(
+                "SUCCESS",
+                orderReference,
+                totalAmount,
+                "Order placed successfully using " + request.paymentMethod() + " to " + request.deliveryAddress()
+        );
+    }
+
+    private CartResponse buildCartResponse(Cart cart) {
         List<CartItemResponse> itemResponses = cart.getItems().stream().map(item -> {
             BigDecimal unitPrice = item.getPriceAtAddition() != null ? item.getPriceAtAddition() : BigDecimal.ZERO;
             return new CartItemResponse(
@@ -69,28 +97,5 @@ public class CartService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         return new CartResponse(cart.getId(), itemResponses, total);
-    }
-
-    @Transactional
-    public CheckoutResponse checkout(Long userId, CheckoutRequest request) {
-        Cart cart = cartRepository.findByUserId(userId)
-                .orElseThrow(() -> new RuntimeException("No active cart found"));
-
-        if (cart.getItems().isEmpty()) {
-            throw new RuntimeException("Cart is empty");
-        }
-
-        BigDecimal totalAmount = getCartReview(userId).cartTotal();
-        String orderReference = "ORD-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-
-        cart.getItems().clear();
-        cartRepository.save(cart);
-
-        return new CheckoutResponse(
-                "SUCCESS",
-                orderReference,
-                totalAmount,
-                "Order placed successfully using " + request.paymentMethod() + " to " + request.deliveryAddress()
-        );
     }
 }

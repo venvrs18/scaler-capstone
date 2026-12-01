@@ -1,9 +1,10 @@
-package project.scaler.capstone.repository;
+package project.scaler.capstone.repository.jpa;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import project.scaler.capstone.model.Product;
+
 import java.util.List;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {

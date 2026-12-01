@@ -1,4 +1,4 @@
-package project.scaler.capstone.repository;
+package project.scaler.capstone.repository.jpa;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import project.scaler.capstone.model.Category;
