@@ -25,7 +25,7 @@ This repository houses the backend platform for an enterprise **E-Commerce Syste
 | **Relational DB** | **MySQL 8.0 (`capstonedb`)** | Primary relational persistence (configured for **AWS RDS** in production) | 
 | **Search Engine** | **Elasticsearch 9.2.0 (`9200`)** | Full-text product indexing and fast keyword search (`products` index) | 
 | **NoSQL & Cache** | **MongoDB 7.0 (`27017`) & Redis (`6379`)** | Document persistence (`capstone_cart_db.carts`) & in-memory caching (`carts::<userId>`) for `cart-service` | 
-| **Container Runtime** | **Docker & Docker Compose** | Local datastore and broker orchestration (`docker-compose.datastores.yml`) | 
+| **Container Runtime** | **Docker & Docker Compose** | Local datastore and broker orchestration (`docker-compose.yml`) | 
 | **API Docs** | **SpringDoc OpenAPI 3.2.0** | Interactive Swagger UI & OpenAPI v3 JSON specs per service | 
 | **Build Tool** | **Maven Reactor** | Multi-module dependency management & independent JAR packaging | 
 | **Target Cloud** | **AWS** | ELB, Kong API Gateway, ECS/EKS (compute), RDS (database), SES (notifications) | 
@@ -114,7 +114,7 @@ capstone/                                  # Root Aggregator (capstone-parent)
 
 1. Launch **Docker Desktop** and confirm the engine is running (`docker info`).
 
-2. Start the datastore containers defined in `docker-compose.datastores.yml` from the root directory (`C:\Users\Rummie\Desktop\Scaler\capstone\capstone`):
+2. Start the datastore containers defined in `docker-compose.yml` from the root directory (`C:\Users\Rummie\Desktop\Scaler\capstone\capstone`):
 
 ```
 # Start Elasticsearch (9200), MongoDB (27017), and Redis (6379)
@@ -427,8 +427,8 @@ Every microservice auto-generates an interactive Swagger console and OpenAPI v3 
 
 * \[x\] **Phase 3A — Core Kafka Choreography (`cart` → `order` → `payment`):** Wired `cart.checkout`, `order.placed`, and `payment.completed` topics for end-to-end `PENDING` → `CONFIRMED` order processing.
 
-* \[ \] **Phase 3B — JWT Filter Rollout & Notifications:** Extend `JwtAuthFilter` to `cart-service` and `payment-service`, wire `UserRegisteredEvent`, and add `notification-service` (AWS SES).
+* \[x\] **Phase 3B — JWT Filter Rollout & Notifications:** Extend `JwtAuthFilter` to `cart-service` and `payment-service`, wire `UserRegisteredEvent`, and add `notification-service` (AWS SES).
 
-* \[ \] **Phase 4 — Edge API Gateway:** Deploy **Kong API Gateway** on port `8080` for centralized routing, rate limiting, and JWT validation.
+* \[x\] **Phase 4 — Edge API Gateway:** Deploy **Kong API Gateway** on port `8080` for centralized routing, rate limiting, and JWT validation.
 
-* \[ \] **Phase 5 — Containerization & AWS Deployment:** Package services with Docker Compose and deploy behind **AWS ELB** on **ECS/EC2** with **AWS RDS**.
+* \[x\] **Phase 5 — Containerization & AWS Deployment:** Package services with Docker Compose and deploy behind **AWS ELB** on **ECS/EC2** with **AWS RDS**.

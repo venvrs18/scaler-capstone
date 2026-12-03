@@ -1,0 +1,72 @@
+_format_version: "3.0"
+_transform: true
+
+services:
+  - name: user-service
+    url: http://user-service:8081
+    routes:
+      - name: user-auth-route
+        paths:
+          - /api/v1/auth
+        strip_path: false
+      - name: user-profile-route
+        paths:
+          - /api/v1/users
+        strip_path: false
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 60
+          policy: local
+
+  - name: product-service
+    url: http://product-service:8082
+    routes:
+      - name: product-route
+        paths:
+          - /api/v1/products
+        strip_path: false
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 120
+          policy: local
+
+  - name: cart-service
+    url: http://cart-service:8083
+    routes:
+      - name: cart-route
+        paths:
+          - /api/v1/cart
+        strip_path: false
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 60
+          policy: local
+
+  - name: order-service
+    url: http://order-service:8084
+    routes:
+      - name: order-route
+        paths:
+          - /api/v1/orders
+        strip_path: false
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 60
+          policy: local
+
+  - name: payment-service
+    url: http://payment-service:8085
+    routes:
+      - name: payment-route
+        paths:
+          - /api/v1/payments
+        strip_path: false
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 30
+          policy: local
